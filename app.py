@@ -129,23 +129,23 @@ def mark_reqs(tid, el, sid, new_status, subj=None, new_members=None):
                 rp[8], rows[idx], changed = "Rejected", rp, True
     if changed: write_csv(REQUESTS_FILE, rows)
     def send_request(user, tid, code):
-    pend, hist = load_user_reqs(user)
-    if tid in pend: return True, "Request is already pending."
-    rows = read_csv(TEAMS_FILE, TEAMS_HEADER)
-    target = next((pad_row(r, 13) for r in rows[1:] if r and r[0].strip() == tid), None)
-    if not target: return False, "Team was not found."
-    ex_tid, _ = user_team_in_code(code, rows, user)
-    if ex_tid: return False, "You are already in this team." if ex_tid == tid else f"Already in another team ({ex_tid}) for this course."
-    pt = next((t["id"] for t in pend.values() if course_matches(t["subject"], code)), None)
-    if pt and pt != tid: return False, f"You already have a pending request ({pt}) in this course."
-    if any(x["id"] == tid and x["status"].strip().lower() == "rejected" for x in hist):
-        return False, "Your previous request to this team was rejected."
-    cnt, mx = parse_cap(target)
-    if cnt >= mx: return False, "This team is already full."
-    r_rows = read_csv(REQUESTS_FILE, REQUESTS_HEADER)
-    r_rows.append([tid, target[1].strip(), target[2].strip(), target[3].strip(), f"{cnt}/{mx}", user["name"], user["email"], user["id"], "Pending"])
-    write_csv(REQUESTS_FILE, r_rows)
-    return True, f"Request sent to {target[1].strip()}!"
+        pend, hist = load_user_reqs(user)
+        if tid in pend: return True, "Request is already pending."
+        rows = read_csv(TEAMS_FILE, TEAMS_HEADER)
+        target = next((pad_row(r, 13) for r in rows[1:] if r and r[0].strip() == tid), None)
+        if not target: return False, "Team was not found."
+        ex_tid, _ = user_team_in_code(code, rows, user)
+        if ex_tid: return False, "You are already in this team." if ex_tid == tid else f"Already in another team ({ex_tid}) for this course."
+        pt = next((t["id"] for t in pend.values() if course_matches(t["subject"], code)), None)
+        if pt and pt != tid: return False, f"You already have a pending request ({pt}) in this course."
+        if any(x["id"] == tid and x["status"].strip().lower() == "rejected" for x in hist):
+            return False, "Your previous request to this team was rejected."
+        cnt, mx = parse_cap(target)
+        if cnt >= mx: return False, "This team is already full."
+        r_rows = read_csv(REQUESTS_FILE, REQUESTS_HEADER)
+        r_rows.append([tid, target[1].strip(), target[2].strip(), target[3].strip(), f"{cnt}/{mx}", user["name"], user["email"], user["id"], "Pending"])
+        write_csv(REQUESTS_FILE, r_rows)
+        return True, f"Request sent to {target[1].strip()}!"
 
 def cancel_request(user, tid):
     if not os.path.exists(REQUESTS_FILE): return
